@@ -1,12 +1,14 @@
 FROM python:3.12-slim
 
-ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PORT=8080
 WORKDIR /app
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
+
+EXPOSE 8080
 
 # Aplica migraciones y arranca. El host inyecta PORT (por defecto 8080).
 CMD ["sh", "-c", "flask db upgrade && gunicorn -k eventlet -w 1 wsgi:app --bind 0.0.0.0:${PORT:-8080}"]

@@ -5,6 +5,12 @@ lee de variables de entorno (ver .env.example).
 """
 import os
 
+from dotenv import load_dotenv
+
+# Carga el .env en desarrollo local (python run.py). No sobrescribe variables ya
+# definidas en el entorno, así que en Render/Railway no cambia nada.
+load_dotenv()
+
 
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'change-me-in-production')

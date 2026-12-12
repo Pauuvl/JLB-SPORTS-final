@@ -4,7 +4,7 @@ from sqlalchemy import or_, func, and_
 from sqlalchemy.orm import selectinload
 
 from app.extensions import db
-from app.models import Product, Category, ProductStock, parse_decimal
+from app.models import Product, Category, ProductStock, SaleItem, OrderItem, parse_decimal
 from app.sockets import emit_product_created, emit_product_updated, emit_product_deleted
 
 bp = Blueprint('inventory', __name__)
@@ -212,6 +212,13 @@ def product_edit(pk):
 def product_delete(pk):
     product = Product.query.get_or_404(pk)
     if request.method == 'POST':
+        # sales_saleitem / orders_orderitem referencian al producto sin ON DELETE:
+        # en PostgreSQL borrarlo con historial lanza IntegrityError (500).
+        if (SaleItem.query.filter_by(product_id=product.id).first()
+                or OrderItem.query.filter_by(product_id=product.id).first()):
+            flash(f'No se puede eliminar "{product.name}": tiene ventas o pedidos asociados. '
+                  'Puedes dejar su stock en 0 en lugar de eliminarlo.', 'error')
+            return redirect(url_for('inventory.product_list'))
         name = product.name
         pid = product.id
         db.session.delete(product)

@@ -395,6 +395,9 @@ class PriceList(db.Model, PkMixin):
     def __str__(self):
         return self.name
 
+    def get_client_type_display(self):
+        return CLIENT_TYPE_LABELS.get(self.client_type, self.client_type)
+
 
 class PriceListItem(db.Model, PkMixin):
     __tablename__ = 'pricing_pricelistitem'

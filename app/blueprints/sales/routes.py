@@ -193,8 +193,8 @@ def sale_pdf(pk):
 @bp.route('/api/product-price/')
 @login_required
 def get_product_price():
-    product_id = request.args.get('product_id')
-    product = Product.query.get(product_id)
+    product_id = request.args.get('product_id', type=int)
+    product = db.session.get(Product, product_id) if product_id else None
     if not product:
         return jsonify({'error': 'No encontrado'}), 404
     stock_detail = [{'talla': s.talla, 'color': s.color, 'stock': s.stock} for s in product.stocks]

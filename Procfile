@@ -1,2 +1,1 @@
-release: flask db upgrade
-web: gunicorn -k eventlet -w 1 wsgi:app --bind 0.0.0.0:$PORT --log-file -
+web: flask db upgrade && gunicorn -k eventlet -w 1 wsgi:app --bind 0.0.0.0:$PORT --log-file -
